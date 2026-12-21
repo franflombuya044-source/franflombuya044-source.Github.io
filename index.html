@@ -1,1 +1,82 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedRévise</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f7fb;
+      color: #1b2a38;
+      line-height: 1.5;
+    }
+    header {
+      background: #0b6e99;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    header h1 { font-size: 2rem; margin-bottom: 10px; }
+    header p { font-size: 1.05rem; }
+    main { padding: 20px; max-width: 600px; margin: 0 auto; }
+    .carte {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .carte h2 { font-size: 1.2rem; margin-bottom: 8px; color: #0b6e99; }
+    ul { padding-left: 20px; }
+    .bouton {
+      display: block;
+      background: #14a76c;
+      color: white;
+      text-align: center;
+      padding: 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #b8c7d4;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+    footer { text-align: center; padding: 20px; font-size: 0.85rem; color: #5b6b79; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MedRévise</h1>
+    <p>Fiches et quiz pour les étudiants en médecine de Lubumbashi</p>
+  </header>
+
+  <main>
+    <div class="carte">
+      <h2>Révise plus vite</h2>
+      <ul>
+        <li>Des fiches par spécialité : anatomie, pharmacologie, physiologie, cardiologie, neurologie, microbiologie</li>
+        <li>Des quiz chronométrés comme à l'examen</li>
+        <li>Une explication courte pour chaque réponse</li>
+      </ul>
+      <a class="bouton" href="#">Essayer gratuitement</a>
+    </div>
+
+    <div class="carte">
+      <h2>J'ai déjà un code d'accès</h2>
+      <input type="text" id="code" placeholder="Entre ton code ici">
+      <a class="bouton" href="#">Entrer</a>
+    </div>
+  </main>
+
+  <footer>MedRévise © 2026</footer>
+</body>
+</html>

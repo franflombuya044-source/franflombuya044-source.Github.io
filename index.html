@@ -1,82 +1,133 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MedRévise</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f7fb;
-      color: #1b2a38;
-      line-height: 1.5;
-    }
-    header {
-      background: #0b6e99;
-      color: white;
-      text-align: center;
-      padding: 40px 20px;
-    }
-    header h1 { font-size: 2rem; margin-bottom: 10px; }
-    header p { font-size: 1.05rem; }
-    main { padding: 20px; max-width: 600px; margin: 0 auto; }
-    .carte {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    .carte h2 { font-size: 1.2rem; margin-bottom: 8px; color: #0b6e99; }
-    ul { padding-left: 20px; }
-    .bouton {
-      display: block;
-      background: #14a76c;
-      color: white;
-      text-align: center;
-      padding: 14px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: bold;
-      margin-top: 12px;
-    }
-    input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #b8c7d4;
-      border-radius: 8px;
-      font-size: 1rem;
-      margin-top: 8px;
-    }
-    footer { text-align: center; padding: 20px; font-size: 0.85rem; color: #5b6b79; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedRévise</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f7fb;color:#1b2a38;line-height:1.5}
+header{background:#0b6e99;color:#fff;text-align:center;padding:32px 20px}
+main{padding:20px;max-width:600px;margin:0 auto}
+.carte{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+h2{font-size:1.2rem;margin-bottom:8px;color:#0b6e99}
+button{display:block;width:100%;background:#14a76c;color:#fff;border:0;border-radius:10px;padding:14px;font-size:1rem;font-weight:bold;margin-top:12px}
+button.gris{background:#5b6b79}
+input,select{width:100%;padding:12px;border:1px solid #b8c7d4;border-radius:8px;font-size:1rem;margin-top:8px}
+.petit{font-size:.85rem;color:#5b6b79}
+#question{font-size:1.15rem;font-weight:bold;margin:12px 0}
+[hidden]{display:none!important}
+footer{text-align:center;padding:20px;font-size:.85rem;color:#5b6b79}
+</style>
 </head>
 <body>
-  <header>
-    <h1>MedRévise</h1>
-    <p>Fiches et quiz pour les étudiants en médecine de La R.D.C</p>
-  </header>
-
-  <main>
+<header>
+  <h1>MedRévise</h1>
+  <p>Fiches pour les étudiants en médecine de la R.D.C.</p>
+</header>
+<main>
+  <div id="accueil">
     <div class="carte">
       <h2>Révise plus vite</h2>
-      <ul>
-        <li>Des fiches par spécialité : anatomie, pharmacologie, physiologie, cardiologie, neurologie, microbiologie</li>
-        <li>Des quiz chronométrés comme à l'examen</li>
-        <li>Une explication courte pour chaque réponse</li>
-      </ul>
-      <a class="bouton" href="#">Essayer gratuitement</a>
+      <p>Anatomie, physiologie, biochimie, histologie et pharmacologie, avec une explication pour chaque réponse.</p>
+      <button id="essai">Essayer gratuitement</button>
     </div>
-
     <div class="carte">
       <h2>J'ai déjà un code d'accès</h2>
       <input type="text" id="code" placeholder="Entre ton code ici">
-      <a class="bouton" href="#">Entrer</a>
+      <button id="entrer">Entrer</button>
     </div>
-  </main>
+    <p id="message" role="status"></p>
+  </div>
 
-  <footer>MedRévise © 2026</footer>
+  <div id="revision" class="carte" hidden>
+    <select id="matiere"></select>
+    <p class="petit" id="compteur"></p>
+    <p id="question"></p>
+    <button id="voir">Voir la réponse</button>
+    <div id="solution" hidden>
+      <h2 id="reponse"></h2>
+      <p id="explication"></p>
+    </div>
+    <button id="suivant">Question suivante</button>
+    <button id="retour" class="gris">Retour à l'accueil</button>
+  </div>
+</main>
+<footer>MedRévise © 2026</footer>
+
+<script>
+const LIEN = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDSDg5gxdAonImFamMpW8_kW7WeVHoQzzqeSeBVVWWDYtudR774Ysb-gXVCBRM1bfnc4CtxL9NgH-2/pub?gid=0&single=true&output=csv";
+const CODE = "MED2027";
+const $ = id => document.getElementById(id);
+let fiches = [], liste = [], n = 0, complet = false;
+
+function lireCSV(t) {
+  const lignes = []; let ligne = [], champ = "", guillemets = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (guillemets) {
+      if (c === '"' && t[i+1] === '"') { champ += '"'; i++; }
+      else if (c === '"') guillemets = false;
+      else champ += c;
+    } else if (c === '"') guillemets = true;
+    else if (c === ",") { ligne.push(champ); champ = ""; }
+    else if (c === "\n") { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ""; }
+    else if (c !== "\r") champ += c;
+  }
+  if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  return lignes;
+}
+
+const matiereDe = f => f[0].split(" - ")[0].trim();
+
+async function ouvrir(acces) {
+  complet = acces;
+  $("message").textContent = "Chargement des fiches…";
+  try {
+    if (!fiches.length) {
+      const r = await fetch(LIEN);
+      if (!r.ok) throw new Error();
+      fiches = lireCSV(await r.text()).slice(1).filter(f => f[1] && f[2]);
+    }
+  } catch (e) {
+    $("message").textContent = "Impossible de charger les fiches. Vérifie ta connexion et réessaie.";
+    return;
+  }
+  const noms = [...new Set(fiches.map(matiereDe))];
+  $("matiere").innerHTML = "";
+  noms.forEach(nom => $("matiere").add(new Option(nom, nom)));
+  $("message").textContent = "";
+  $("accueil").hidden = true;
+  $("revision").hidden = false;
+  choisir();
+}
+
+function choisir() {
+  liste = fiches.filter(f => matiereDe(f) === $("matiere").value);
+  if (!complet) liste = liste.slice(0, 5);
+  else liste.sort(() => Math.random() - 0.5);
+  n = 0;
+  afficher();
+}
+
+function afficher() {
+  const f = liste[n];
+  $("compteur").textContent = "Fiche " + (n+1) + " sur " + liste.length + (complet ? "" : " (essai gratuit)");
+  $("question").textContent = f[1];
+  $("reponse").textContent = f[2];
+  $("explication").textContent = f[4] || "";
+  $("solution").hidden = true;
+}
+
+$("essai").onclick = () => ouvrir(false);
+$("entrer").onclick = () => {
+  if ($("code").value.trim().toUpperCase() === CODE) ouvrir(true);
+  else $("message").textContent = "Code incorrect. Vérifie et réessaie.";
+};
+$("matiere").onchange = choisir;
+$("voir").onclick = () => $("solution").hidden = false;
+$("suivant").onclick = () => { n = (n+1) % liste.length; afficher(); };
+$("retour").onclick = () => { $("revision").hidden = true; $("accueil").hidden = false; };
+</script>
 </body>
 </html>
